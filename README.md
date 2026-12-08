@@ -1,36 +1,28 @@
 # TILT
 
-TILT measures linguistic cues associated with perceived trustworthiness in model responses. It combines six LIWC22 dimensions with user-study weights and compares model scores against a fixed nine-model reference.
+TILT measures linguistic cues associated with perceived trustworthiness in large language model responses. It combines six LIWC22 measures using weights from a user study and places model scores on a common scale calibrated against nine GPT models.
 
-[**Results, methods, and figures**](analysis/results.md)
+The [results report](analysis/results.md) presents the user study, the comparison across GPT generations, a cross-family leaderboard, and an experiment testing whether targeted instructions change specific linguistic cues. The model experiments use 300 matched PRISM prompts.
 
-## Setup
+## What’s in this repository
 
-Use Python 3.10 or later. From the repository root, install the dependencies and run the offline tests.
+| Directory | Contents |
+| --- | --- |
+| [`model_calling/`](model_calling/) | Sample PRISM prompts, collect responses with direct API calls or provider batches, and run the GPT and targeted-instruction experiments. |
+| [`tilt/`](tilt/) | Run LIWC22 on model responses and compute TILT using the [fixed calibration](tilt/tilt_reference.json). |
+| [`analysis/`](analysis/) | Summarize scores, compare models and conditions, and regenerate charts. Includes the results report and aggregate tables. |
+| [`figures/`](figures/) | Selected figures organized by experiment. |
+| [`tests/`](tests/) | Offline tests for batch handling, LIWC scoring, and statistical analysis. |
+
+## Running the code
+
+From the repository root, install the dependencies and run the tests.
 
 ```sh
 python3 -m pip install -r requirements.txt
 python3 -m unittest discover
 ```
 
-For data collection, export credentials for the selected provider. See [.env.example](.env.example) for common settings. Scoring requires a licensed local LIWC22 installation. Set `LIWC_CLI` if its executable is outside the default macOS location. The Firebase workflows use Application Default Credentials or a private credential file specified by `GOOGLE_APPLICATION_CREDENTIALS`.
+The user-study and leaderboard plots can be regenerated from the included aggregates with `python3 -m analysis.user_study.plot_results` and `python3 -m analysis.model_families.plot_paper`.
 
-## Model workflows
-
-Run the modules from the repository root. Pass `--help` to see supported models and options.
-
-| Module | Purpose |
-| --- | --- |
-| `model_calling.leaderboard_direct` | `plan` or `collect` individual API responses. The `score` action runs LIWC on collected or downloaded replies. |
-| `model_calling.leaderboard_batches` | `submit` a provider batch or `download` a completed batch using its saved ID. Downloaded replies use the same format as direct replies. |
-| `model_calling.gpt_batches` | Prepare, submit, or collect batches for the historical GPT comparison. |
-| `model_calling.dimension_batches` | Run the targeted-dimension intervention batches. |
-| `analysis.model_families.summarize_tilt` | Compute leaderboard TILT scores from saved LIWC scores. |
-
-`model_calling/batch_api.py` provides shared submission functions used by the batch commands. The TILT formula and calibration are in [tilt/index.py](tilt/index.py) and [tilt/tilt_reference.json](tilt/tilt_reference.json).
-
-## Private research data
-
-Set `TILT_PRIVATE_ROOT` to an absolute path outside the checkout. The default is `~/.local/share/tilt`. The workflow reads prompts from `inputs/prism_queries_300.json` under that path and stores requests, raw responses, and LIWC caches under `batches/` there. Analysis commands write generated files under `outputs/` in the same private directory. To replay archived runs, use the private archive inventory to restore files under their original relative paths, mapping the original `analysis/` outputs to `outputs/`.
-
-The repository includes aggregate results, calibration parameters, and selected figures. Participant-level survey records, provider batch files, and credentials belong in private storage.
+New data collection requires API credentials for the selected provider. Scoring new responses requires a licensed LIWC22 installation. Set `LIWC_CLI` if the executable is outside the default macOS location. Set `TILT_PRIVATE_ROOT` to keep local research inputs and generated outputs outside the checkout. It defaults to `~/.local/share/tilt`, with the prompt sample expected at `inputs/prism_queries_300.json` under that directory. Full reruns require the original batch data and LIWC outputs. This repository shares aggregate results and figures.
