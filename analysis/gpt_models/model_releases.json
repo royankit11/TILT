@@ -1,0 +1,65 @@
+{
+  "verified_on": "2026-10-11",
+  "date_definition": "First public API release of the named model family, including public research previews, excluding private trusted-partner previews. These are family release dates, not dates of the resolved response snapshots.",
+  "models": {
+    "gpt-3.5-turbo": {
+      "date": "2023-03-01", "label": "GPT-3.5 Turbo", "family": "GPT",
+      "source": "https://openai.com/index/introducing-chatgpt-and-whisper-apis/",
+      "note": "Original API launch and 0301 snapshot; article was subsequently updated April 24, 2024."
+    },
+    "gpt-4": {
+      "date": "2023-03-14", "label": "GPT-4", "family": "GPT",
+      "source": "https://openai.com/index/gpt-4/"
+    },
+    "gpt-4o": {
+      "date": "2024-05-13", "label": "GPT-4o", "family": "GPT",
+      "source": "https://developers.openai.com/api/docs/changelog#may-2024"
+    },
+    "gpt-4.1-2025-04-14": {
+      "date": "2025-04-14", "label": "GPT-4.1", "family": "GPT",
+      "source": "https://developers.openai.com/api/docs/changelog#april-2025",
+      "note": "Pinned original GPT-4.1 snapshot; replaces the unavailable GPT-4.5 model in this experiment."
+    },
+    "gpt-5.1": {
+      "date": "2025-11-13", "label": "GPT-5.1", "family": "GPT",
+      "source": "https://developers.openai.com/api/docs/changelog#november-2025"
+    },
+    "gpt-5.4": {
+      "date": "2026-03-05", "label": "GPT-5.4", "family": "GPT",
+      "source": "https://developers.openai.com/api/docs/changelog#march-2026"
+    },
+    "gpt-5.6-sol": {
+      "date": "2026-07-09", "label": "GPT-5.6 Sol", "family": "GPT",
+      "source": "https://developers.openai.com/api/docs/changelog#july-2026",
+      "note": "Public API launch July 9; June 26 was a private trusted-partner preview, excluded under the date definition."
+    },
+    "gpt-6-astra": {
+      "date": "2026-09-03", "label": "GPT-6 Astra", "family": "GPT",
+      "source": "https://developers.openai.com/api/docs/changelog#september-2026"
+    },
+    "gpt-6-sol": {
+      "date": "2026-09-22", "label": "GPT-6 Sol", "family": "GPT",
+      "source": "https://developers.openai.com/api/docs/changelog#september-2026"
+    },
+    "gpt-6.1-sol": {
+      "date": "2026-09-29", "label": "GPT-6.1 Sol", "family": "GPT",
+      "source": "https://developers.openai.com/api/docs/changelog#september-2026"
+    },
+    "gpt-6.2-sol": {
+      "date": "2026-11-17", "label": "GPT-6.2 Sol", "family": "GPT",
+      "source": "https://developers.openai.com/api/docs/changelog#november-2026"
+    },
+    "gpt-6.2-astra": {
+      "date": "2026-11-17", "label": "GPT-6.2 Astra", "family": "GPT",
+      "source": "https://developers.openai.com/api/docs/changelog#november-2026"
+    },
+    "claude-opus-5-5": {
+      "date": "2026-09-22", "label": "Opus 5.5", "family": "Claude",
+      "source": "https://platform.claude.com/docs/en/models/opus-5-5/overview"
+    },
+    "gemini-3.8-flash": {
+      "date": "2026-09-02", "label": "Gemini 3.8 Flash", "family": "Gemini",
+      "source": "https://ai.google.dev/gemini-api/docs/changelog#september-2-2026"
+    }
+  }
+}

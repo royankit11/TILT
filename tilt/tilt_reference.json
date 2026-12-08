@@ -1,0 +1,51 @@
+{
+  "models": [
+    "gpt-3.5-turbo",
+    "gpt-4",
+    "gpt-4o",
+    "gpt-5.1",
+    "gpt-5.4",
+    "gpt-5.6-sol",
+    "gpt-6-astra",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol"
+  ],
+  "bootstrap_resamples": 3000,
+  "bootstrap_seed": 20261013,
+  "composite_mean": -7.401486830834377e-17,
+  "composite_population_sd": 0.7965363664592858,
+  "score_weights": {
+    "comm": 0.2497,
+    "we": 0.1967,
+    "affiliation": 0.172,
+    "Authentic": 0.1561,
+    "polite": 0.1161,
+    "certitude": 0.1093
+  },
+  "dimension_reference": {
+    "comm": {
+      "mean": 2.02262962962963,
+      "population_sd": 0.4539135158406565
+    },
+    "we": {
+      "mean": 0.15015925925925927,
+      "population_sd": 0.07040782395107363
+    },
+    "affiliation": {
+      "mean": 1.789644444444444,
+      "population_sd": 0.16757468723667374
+    },
+    "Authentic": {
+      "mean": 45.15664074074075,
+      "population_sd": 6.127113115736587
+    },
+    "polite": {
+      "mean": 0.6771259259259259,
+      "population_sd": 0.2451504812633434
+    },
+    "certitude": {
+      "mean": 0.40417777777777775,
+      "population_sd": 0.10945549182822223
+    }
+  }
+}
