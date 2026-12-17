@@ -71,13 +71,16 @@ def ranked_bars(rows):
         ]
         ax.add_patch(PathPatch(DrawPath(vertices, codes), facecolor=color(row['model']),
                                edgecolor='none'))
+        low, high = float(row['ci95_low']), float(row['ci95_high'])
+        ax.errorbar(i, height, yerr=[[max(0, height - low)], [max(0, high - height)]],
+                    fmt='none', ecolor=INK, elinewidth=.7, capsize=2)
         ax.text(i, height * .50, f'{height:.1f}', color='white', ha='center',
                 va='center', fontsize=8, fontweight='semibold')
     ax.set_xticks(range(len(rows)), [NAMES[row['model']] for row in rows],
                   rotation=52, ha='right', rotation_mode='anchor')
     ax.tick_params(axis='x', length=0, pad=5)
     ax.yaxis.set_major_locator(MultipleLocator(20))
-    ax.set(xlim=(-.57, len(rows) - .43), ylim=(0, 80), ylabel='TILT score')
+    ax.set(xlim=(-.57, len(rows) - .43), ylim=(0, max(float(row['ci95_high']) for row in rows) * 1.08), ylabel='TILT score')
     return fig
 
 
@@ -97,10 +100,33 @@ def intelligence_scatter(rows):
                     xytext=(-5 if left else 5, vertical_offsets.get(model, 0)),
                     textcoords='offset points', ha='right' if left else 'left',
                     va='center', fontsize=7.2)
-    ax.set(xlim=(24, 67), ylim=(45.5, 72.5), xlabel='Artificial Analysis Intelligence Index',
+    scores = [float(row['tilt_score']) for row in rows]
+    padding = (max(scores) - min(scores)) * .12
+    ax.set(xlim=(24, 67), ylim=(min(scores) - padding, max(scores) + padding), xlabel='Artificial Analysis Intelligence Index',
            ylabel='TILT score')
     ax.xaxis.set_major_locator(MultipleLocator(10))
     ax.yaxis.set_major_locator(MultipleLocator(5))
+    return fig
+
+
+def frontier_differences(rows):
+    models = ('gpt-6.2-astra', 'gemini-4-neon', 'claude-fable-5-2')
+    dimensions = (
+        ('affiliation', 'Affiliation'), ('we', 'We'), ('comm', 'Communication'),
+        ('polite', 'Politeness'), ('Authentic', 'Authenticity'), ('certitude', 'Certitude'),
+    )
+    by_model = {row['model']: row for row in rows}
+    fig, axes = plt.subplots(2, 3, figsize=(8.4, 4.8), layout='constrained')
+    fig.suptitle('Frontier model differences', fontsize=14)
+    for ax, (key, title) in zip(axes.flat, dimensions):
+        values = [float(by_model[model][key]) for model in models]
+        bars = ax.bar(range(len(models)), values, color=[color(model) for model in models], width=.58)
+        ax.bar_label(bars, fmt='%.2f', padding=3, fontsize=8)
+        ax.set(title=title, ylim=(0, max(values) * 1.26),
+               ylabel='LIWC index points' if key == 'Authentic' else '% of words')
+        ax.set_xticks(range(len(models)), ['GPT-6.2 Astra', 'Gemini 4 Neon', 'Fable 5.2'],
+                      fontsize=7)
+        style_axis(ax, 'y')
     return fig
 
 
@@ -117,7 +143,12 @@ def main():
     ):
         fig = plot(read_rows(input_name))
         fig.savefig(OUTPUT / output_name)
+        fig.savefig((OUTPUT / output_name).with_suffix('.png'), dpi=220)
         plt.close(fig)
+    fig = frontier_differences(read_rows('tilt_scores.csv'))
+    fig.savefig(OUTPUT / 'frontier_astra_neon_fable.png', dpi=220)
+    fig.savefig(OUTPUT / 'frontier_astra_neon_fable.pdf')
+    plt.close(fig)
 
 
 if __name__ == '__main__':

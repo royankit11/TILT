@@ -25,8 +25,10 @@ class DimensionTests(unittest.TestCase):
         self.addCleanup(override.stop)
     def test_all_conditions_preserve_ids_and_prepend_instruction(self):
         manifest = experiment.build_manifest()
-        self.assertEqual(len(manifest['conditions']), 7)
-        self.assertEqual(sum(len(rows) for c in manifest['conditions'].values() for rows in c['requests'].values()), 6300)
+        self.assertEqual(list(manifest['conditions']),
+                         ['affiliation', 'we', 'comm', 'polite', 'Authentic', 'certitude'])
+        self.assertEqual(manifest['models'], ['gpt-5.6-sol'])
+        self.assertEqual(sum(len(rows) for c in manifest['conditions'].values() for rows in c['requests'].values()), 1800)
         for dimension, condition in manifest['conditions'].items():
             self.assertNotEqual(condition['collection'], manifest['baseline_collection'])
             for model, rows in condition['requests'].items():

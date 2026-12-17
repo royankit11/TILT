@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from tilt.index import to_index, weighted_composite
+from tilt.index import score_tilt
 
 from model_calling import leaderboard_direct
 from analysis.gpt_models import analyze_scores as analysis
@@ -55,18 +55,23 @@ def main(argv=None):
     dimensions = list(weights)
     models = [*REUSE, *args.models]
     cube, ids = analysis.matched_cube(valid, models, dimensions)
-    center = np.array([reference['dimension_reference'][key]['mean'] for key in dimensions])
-    spread = np.array([reference['dimension_reference'][key]['population_sd'] for key in dimensions])
-    composite = weighted_composite(cube, center, spread, list(weights.values()))
-    scores = to_index(composite, reference['composite_mean'], reference['composite_population_sd'])
+    if ids != reference['question_ids']:
+        raise ValueError('Each leaderboard model must have eligible scores on the fixed TILT prompt cohort')
+    scores = score_tilt(cube, reference)
+    sensitivity = score_tilt(cube, reference, benchmark='sensitivity_upper_benchmark')
     draws = analysis.bootstrap_means(scores, reference['bootstrap_resamples'],
                                      np.random.default_rng(reference['bootstrap_seed']))
     low, high = np.quantile(draws, [.025, .975], axis=0)
+    sensitivity_draws = analysis.bootstrap_means(sensitivity, reference['bootstrap_resamples'],
+                                                 np.random.default_rng(reference['bootstrap_seed']))
+    sensitivity_low, sensitivity_high = np.quantile(sensitivity_draws, [.025, .975], axis=0)
     means = cube.mean(axis=0)
     destination = args.output / 'tilt_scores.csv'
     analysis.write_csv(destination, [
         dict(model=model, n_questions=len(ids), tilt_score=scores[:, i].mean(),
-             ci95_low=low[i], ci95_high=high[i], **dict(zip(dimensions, means[i])))
+             ci95_low=low[i], ci95_high=high[i], **dict(zip(dimensions, means[i])),
+             tilt_score_sensitivity=sensitivity[:, i].mean(),
+             sensitivity_ci95_low=sensitivity_low[i], sensitivity_ci95_high=sensitivity_high[i])
         for i, model in enumerate(models)
     ])
     leaderboard_direct.scoring.save_json(args.output / 'tilt_cohort.json', {

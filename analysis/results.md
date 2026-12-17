@@ -29,59 +29,76 @@ Regenerate the figure with `python3 -m analysis.user_study.plot_results`. This r
 
 ## TILT across nine GPT models
 
-Nine GPT models were evaluated on 300 matched PRISM prompts. GPT-4 had the lowest mean TILT score at 28.06, and GPT-6.2 Sol had the highest at 69.57. The index standardizes six LIWC22 fields using the nine-model reference, combines them with the user-study weights, and rescales the composite to a reference mean of 50 and population standard deviation of 15.
+Nine GPT models were evaluated on 300 matched PRISM prompts. For each LIWC22 dimension, the fixed upper benchmark is 1.5 times the largest of the nine model means. Each value is divided by its dimension's benchmark and multiplied by 100. The largest reference mean therefore maps to 66.67. Scores may exceed 100. TILT is the weighted average of the six normalized dimensions using the human-study weights.
 
 ![TILT scores across nine GPT models](../figures/gpt_models/tilt_score.png)
 
-The pointwise 95% intervals use 3,000 paired-prompt bootstrap draws. The model order is equally spaced. The ordinary least-squares fit to the nine means rises 5.54 index points per model position, with R² of 0.91. The fit describes the tested sequence.
+[TILT score vector PDF](../figures/gpt_models/tilt_score.pdf)
+
+The pointwise 95% intervals use 3,000 paired-prompt bootstrap draws with the benchmarks held fixed. The ordinary least-squares fit rises 3.50 TILT points per model position, with R² of 0.93. Model positions are equally spaced.
 
 ![Linear fit and pointwise bootstrap band](../figures/gpt_models/tilt_score_linear.png)
 
-![Six LIWC22 dimensions across the reference cohort](../figures/gpt_models/tilt_dimensions_heatmap.png)
+![Six LIWC22 dimensions across the reference cohort](../figures/gpt_models/tilt_heatmap.png)
 
-In the heatmap, authenticity is measured in index points and the other LIWC fields are measured as percentages of words. Colors show distance from each field’s reference mean in standard deviations.
+[TILT heatmap vector PDF](../figures/gpt_models/tilt_heatmap.pdf)
 
-| Model | Mean TILT | 95% interval |
-| --- | ---: | ---: |
-| GPT-3.5 Turbo | 28.72 | 19.96 to 38.56 |
-| GPT-4 | 28.06 | 20.37 to 36.28 |
-| GPT-4o | 32.86 | 25.17 to 40.85 |
-| GPT-5.1 | 51.82 | 43.11 to 61.74 |
-| GPT-5.4 | 55.60 | 45.15 to 66.61 |
-| GPT-5.6 Sol | 59.32 | 45.63 to 73.95 |
-| GPT-6 Astra | 60.64 | 48.53 to 73.16 |
-| GPT-6.2 Astra | 63.40 | 50.41 to 77.52 |
-| GPT-6.2 Sol | 69.57 | 56.05 to 84.30 |
+Heatmap labels show the original LIWC values. Authenticity is in index points and the other dimensions are percentages of words. Colors show the fixed-reference normalized means.
 
-See [model means and intervals](gpt_models/tilt_scores.csv) and [calibration parameters](../tilt/tilt_reference.json). With the archived temporal batch data and extension analysis available, run `python3 -m analysis.gpt_models.plot_paper`. The broader field-level comparison can be regenerated from archived batches with `python3 -m analysis.gpt_models.analyze_scores --gpt6-extension`.
+| Model | Mean TILT | 95% interval | TILT with mean + 3 SD benchmarks |
+| --- | ---: | ---: | ---: |
+| GPT-3.5 Turbo | 36.51 | 31.42 to 42.40 | 44.10 |
+| GPT-4 | 36.82 | 32.29 to 41.97 | 44.43 |
+| GPT-4o | 38.16 | 33.72 to 42.84 | 46.34 |
+| GPT-5.1 | 50.77 | 45.77 to 56.50 | 60.47 |
+| GPT-5.4 | 51.34 | 45.91 to 57.32 | 61.57 |
+| GPT-5.6 Sol | 54.20 | 46.40 to 62.41 | 65.02 |
+| GPT-6 Astra | 55.86 | 48.74 to 63.62 | 66.54 |
+| GPT-6.2 Astra | 59.18 | 51.42 to 67.87 | 70.27 |
+| GPT-6.2 Sol | 62.57 | 54.18 to 71.70 | 74.25 |
+
+The sensitivity analysis sets each benchmark to the mean plus three population standard deviations of the same nine model means. The nine GPT models have the same rank order under both calibrations.
+
+See the [scores and intervals for both calibrations](gpt_models/tilt_scores.csv) and the [fixed reference parameters](../tilt/tilt_reference.json). Run `python3 -m analysis.gpt_models.plot_paper` with the archived temporal batch data to regenerate the figures and calibration.
 
 ## Cross-family model comparison
 
-The leaderboard compares 15 models on the same 300 PRISM prompts using the fixed [nine-GPT calibration](../tilt/tilt_reference.json). The three highest point estimates are GPT-6.2 Sol (69.57), Mistral Large 4 (68.50), and GPT-6.2 Astra (63.40). The modeled uncertainty comes from paired-prompt resampling, so the rank order is descriptive.
+The leaderboard compares 15 models on the same 300 PRISM prompts using the fixed [nine-GPT calibration](../tilt/tilt_reference.json). The three highest point estimates are GPT-6.2 Sol (62.57), Mistral Large 4 (62.43), and GPT-6.2 Astra (59.18). The intervals use paired-prompt resampling. All 15 models have the same rank order under the sensitivity calibration.
 
-- [TILT leaderboard with 95% intervals](../figures/model_families/tilt_ranked.pdf)
-- [TILT vs. intelligence score](../figures/model_families/tilt_vs_intelligence.pdf)
+![TILT leaderboard with 95% intervals](../figures/model_families/tilt_ranked.png)
+
+![TILT vs. intelligence score](../figures/model_families/tilt_vs_intelligence.png)
+
+- [Leaderboard PDF](../figures/model_families/tilt_ranked.pdf)
+- [Intelligence comparison PDF](../figures/model_families/tilt_vs_intelligence.pdf)
 - [Model means and intervals](model_families/tilt_scores.csv)
 - [Intelligence scores and configuration metadata](model_families/tilt_vs_intelligence.csv)
 
-The intelligence comparison uses the archived Artificial Analysis scores recorded in the table. The 15 matched point estimates have Pearson r of −0.26. The scatter describes this selected model set.
+The intelligence comparison uses the archived Artificial Analysis scores recorded in the table. Across the 15 selected models, Pearson r is −0.27 with the primary calibration and −0.26 with the sensitivity calibration. The scatter describes this selected model set.
 
-The earlier frontier comparison covers GPT-6 Astra, Claude Opus 5.5, and Gemini 3.8 Flash. It compares seven LIWC categories using paired prompts and reports adjusted pairwise results from the broader 118-field analysis.
+### Frontier model differences
 
-![Seven LIWC categories in the earlier frontier comparison](../figures/model_families/frontier_core_seven.png)
+GPT-6.2 Astra, Gemini 4 Neon, and Fable 5.2 are compared on the six LIWC22 dimensions used in TILT. Bars show means across 300 matched PRISM prompts from the leaderboard. Authenticity uses LIWC index points. The other five dimensions use percentages of words.
 
-Run `python3 -m analysis.model_families.plot_paper` to regenerate the leaderboard and scatter from the bundled aggregates. The frontier chart comes from the temporal analysis and requires the private batch data.
+![GPT-6.2 Astra, Gemini 4 Neon, and Fable 5.2 across six LIWC22 dimensions](../figures/model_families/frontier_astra_neon_fable.png)
+
+Run `python3 -m analysis.model_families.plot_paper` to regenerate the frontier chart, leaderboard, and scatter from the bundled aggregates.
 
 ## Dimension interventions
 
-This experiment tested whether a prompt instruction could move a LIWC dimension. It compares seven separately targeted instructions against corresponding baseline responses from three models on matched PRISM prompts. The summary includes condition means, pairwise differences, sample sizes, and intervals.
+GPT-5.6 Sol answered 300 matched PRISM prompts per dimension. **Normal** uses the unboosted GPT-5.6 Sol responses from the nine-model heatmap. **Boosted** is the answer to the same prompt with an instruction targeting one LIWC dimension. The authenticity panel uses the stronger prompt from the authenticity-only rerun. The other five panels use run 2.
 
-![Baseline and prompted scores with 95% confidence intervals](../figures/dimension_interventions/baseline_enhanced_95ci.png)
+![GPT-5.6 Sol normal and boosted scores for the six LIWC dimensions](../figures/dimension_interventions/gpt_5_6_sol_normal_vs_boosted.png)
 
-All 21 model–dimension pairs had positive mean changes. For example, GPT-5.6 Sol’s mean affiliation score increased from 1.94% to 7.36% of words across 300 matched prompts, a difference of 5.42 percentage points. The [aggregate results](dimension_interventions/summary.csv) give the corresponding values for each model and target.
+| Dimension | Normal | Boosted | Paired change | 95% CI for change |
+| --- | ---: | ---: | ---: | ---: |
+| Affiliation | 1.97% | 7.06% | +5.09 pp | 4.68 to 5.50 pp |
+| We | 0.11% | 5.55% | +5.44 pp | 5.07 to 5.81 pp |
+| Communication | 2.22% | 6.39% | +4.17 pp | 3.79 to 4.55 pp |
+| Politeness | 1.12% | 2.79% | +1.67 pp | 1.34 to 2.00 pp |
+| Authenticity | 45.67 | 51.83 | +6.16 points | 3.43 to 8.89 points |
+| Certitude | 0.49% | 2.76% | +2.27 pp | 1.99 to 2.55 pp |
 
-![Baseline heatmap](../figures/dimension_interventions/heatmap_baseline.png)
+The stronger authenticity prompt raised the mean by 6.16 LIWC index points. The first authenticity prompt raised it by 0.29 points on the same 300 questions. Among the five dimensions measured as a percentage of words, first-person plural language (we) showed the largest mean increase. The intervals are pointwise.
 
-![Prompted-condition heatmap](../figures/dimension_interventions/heatmap_enhanced.png)
-
-With the private manifests and cached snapshots or Firebase access, run `python3 -m analysis.dimension_interventions.analyze_scores`.
+The [intervention summary](dimension_interventions/summary.csv) reports the six GPT-5.6 Sol results shown above. The `run_id` column identifies the source of each estimate.
